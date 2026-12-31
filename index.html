@@ -167,9 +167,10 @@ button{transition:transform .08s,filter .12s}button:hover{filter:brightness(1.07
   <div><div id="cats"></div><div id="catT"></div></div>
   <button id="lookB" class="soft">Chapeaux</button>
   </div><div class="col"><div><div id="modes" role="group" aria-label="Mode de jeu"></div><p id="modeT"></p></div><div id="yrs" role="group" aria-label="Année de départ" hidden></div><div id="seas" role="group" aria-label="Saison de départ"></div>
-  <div class="two"><button id="solo">Jouer en solo</button><button id="daily" class="sun">Défi du jour</button></div>
+  <div class="two"><button id="play">Jouer</button><button id="joinB" class="alt" disabled>Entrer un code</button></div>
+  <div class="two" id="how" hidden><button id="solo">Seul</button><button id="create" class="alt" disabled>En ligne</button></div>
+  <button id="daily" class="sun">Défi du jour</button>
   <p id="dayT"></p>
-  <div class="two"><button id="create" class="alt" disabled>Créer une partie</button><button id="joinB" class="alt" disabled>Entrer un code</button></div>
   <p id="net">Connexion au jeu en ligne…</p>
   <div class="two"><button id="dexB" class="soft">Potadex</button><button id="syB" class="soft">Autre appareil</button></div><button id="exitB" class="soft" hidden>Quitter le jeu</button></div>
   <p class="keys" id="keysP">ZQSD ou flèches : bouger · E : bondir ou lancer un pote · R : miauler · B : tes bonus</p>
@@ -909,7 +910,8 @@ function bpOpen(){const v=mode==='guest'?V:G;if(!v||!v.pl[me])return;if(mode==='
   const no=all.filter(u=>!U[u]&&!UP[u].r&&!UP[u].t&&UP[u].s===undefined&&UP[u].rq===undefined);if(no.length){const c=mk('div','chips');c.append(...no.map(u=>mk('span','',UP[u].n)));L.push(mk('h3','','Pas encore pris ('+no.length+')'),c)}
   $('bpL').replaceChildren(...L);$('bp').hidden=false;$('bp').scrollTop=0}
 $('bpX').onclick=()=>{$('bp').hidden=true};$('fire').onpointerdown=e=>{e.preventDefault();fireT=1};for(const n of['pointerup','pointercancel','pointerleave'])$('fire').addEventListener(n,()=>{fireT=0});
-let myGm=clamp(+store.get('pf_gm')||0,0,4);function modes(){$('modes').replaceChildren(...GMS.map((m,i)=>{const b=document.createElement('button');b.textContent=m[0];b.className=i===myGm?'on':'';b.onclick=()=>{myGm=i;store.set('pf_gm',i);modes()};return b}));$('modeT').textContent=GMS[myGm][1]}modes();$('lookB').onclick=()=>{$('look').hidden=false};$('lookX').onclick=()=>{$('look').hidden=true};$('bpB').onclick=$('bpL2').onclick=$('bpH').onclick=e=>{e.currentTarget.blur();bpOpen()};
+let myGm=clamp(+store.get('pf_gm')||0,0,4);function modes(){$('modes').replaceChildren(...GMS.map((m,i)=>{const b=document.createElement('button');b.textContent=m[0];b.className=i===myGm?'on':'';b.onclick=()=>{myGm=i;store.set('pf_gm',i);modes()};return b}));$('modeT').textContent=GMS[myGm][1];$('how').hidden=true}modes();
+$('play').onclick=()=>{if(myGm>2){if($('create').disabled)$('modeT').textContent='Connexion au jeu en ligne… Réessaie dans un instant.';else $('create').click()}else{$('how').hidden=!$('how').hidden;if(!$('how').hidden)$('solo').focus()}};for(const n of['solo','create'])$(n).addEventListener('click',()=>{$('how').hidden=true});$('lookB').onclick=()=>{$('look').hidden=false};$('lookX').onclick=()=>{$('look').hidden=true};$('bpB').onclick=$('bpL2').onclick=$('bpH').onclick=e=>{e.currentTarget.blur();bpOpen()};
 /* ---------- Même progression sur un autre appareil : les deux se recopient, par un code ---------- */
 const packAll=()=>{store.set('pf_st',JSON.stringify(stats));const o={};for(const k of store.keys('pf_'))if(k!=='pf_dev')o[k]=store.get(k);return o},JP=s=>{try{return JSON.parse(s)}catch{return null}};
 const mergeSt=(a,b)=>{const r={...a},mx=(x,y)=>Math.max(x||0,y||0);for(const k of['w','c','r','f','d','sr','y','kc','ke'])if(a[k]||b[k])r[k]=mx(a[k],b[k]);
@@ -1021,7 +1023,7 @@ $('cont').onclick=()=>{const q=byDate()[0];if(q)resume(q.g.gid)};$('parts').oncl
 if(tel)$('keysP').textContent='Glisse le doigt pour bouger, le tir est automatique. À droite : « Bondir » ou lancer ton pote, et « Miaou ». ';
 const guard=(id,fn)=>{$(id).onclick=()=>{if(saves.size>=MAXS)return openParts('Tu as déjà '+MAXS+' parties en cours. Supprimes-en une pour en commencer une nouvelle.');fn()}};
 window.__hide=()=>{save(true);if(mode==='solo'&&G&&G.ph==='play')togglePause()};addEventListener('visibilitychange',()=>{if(document.hidden)__hide()});addEventListener('pagehide',()=>save(true));
-guard('solo',()=>{if(myGm>2){$('modeT').textContent='Ce mode se joue en ligne : clique sur « Créer une partie ».';return}gmNext=myGm;mode='solo';me=0;newGame(false);show()});
+guard('solo',()=>{if(myGm>2){return}gmNext=myGm;mode='solo';me=0;newGame(false);show()});
 guard('dyGo',()=>{gmNext=0;$('day').hidden=true;refreshDay();mode='solo';me=0;newGame(false,dayMod(dayN));show()});
 guard('create',()=>{gmNext=myGm;mode='host';me=0;G=null;guests.clear();openRoom(newCode());show()});
 if(/Electron/.test(navigator.userAgent)){$('exitB').hidden=false;$('keysP').textContent+=' F11 : plein écran.'}$('exitB').onclick=()=>window.close();
